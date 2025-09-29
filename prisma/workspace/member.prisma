@@ -1,0 +1,21 @@
+// Workspace membership model
+
+model Member {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String
+  title       String?
+  invitedAt   DateTime?
+  joinedAt    DateTime  @default(now())
+  revokedAt   DateTime?
+  lastSeenAt  DateTime?
+
+  // Relations
+  user      User            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  roles     MemberRole[]
+  settings  MemberSettings?
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId, userId])
+}

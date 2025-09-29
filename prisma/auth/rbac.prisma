@@ -1,0 +1,78 @@
+// RBAC core: enums, roles, permissions, assignments
+
+enum Resource {
+  WORKSPACE
+  MEMBER
+  ROLE
+  PERMISSION
+}
+
+enum Action {
+  READ
+  CREATE
+  UPDATE
+  DELETE
+  INVITE
+  REMOVE
+  ASSIGN
+}
+
+enum Effect {
+  ALLOW
+  DENY
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  slug        String   @unique
+
+  // Relations
+  permissions RolePermission[]
+  assignees   MemberRole[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  resource    Resource
+  action      Action
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+
+  @@unique([resource, action])
+  @@index([resource, action])
+}
+
+model RolePermission {
+  id           String   @id @default(cuid())
+  roleId       String
+  permissionId String
+  effect       Effect   @default(ALLOW)
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model MemberRole {
+  id           String   @id @default(cuid())
+  memberId     String
+  roleId       String
+  assignedById String?
+  assignedAt   DateTime @default(now())
+
+  member     Member @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  assignedBy User?  @relation(fields: [assignedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([memberId, roleId])
+  @@index([roleId])
+}

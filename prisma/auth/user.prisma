@@ -1,0 +1,55 @@
+// User model (authentication identity)
+model User {
+  id               String  @id @default(cuid())
+  email            String  @unique
+  confirmationCode String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  workspaces      Workspace[]   @relation("WorkspaceCreator")
+  memberships     Member[]
+  sessions        Session[]
+  membershipRoles MemberRole[]
+
+  @@index([email])
+}
+
+enum Platform {
+  WEB
+  DESKTOP
+  MOBILE
+}
+
+// Session model: supports multi-device sign-ins and refresh rotation
+model Session {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Refresh token rotation: the only valid current JTI for this session
+  currentJti String @unique
+
+  // Device / client context
+  deviceFingerprint String?
+  platform          Platform
+  userAgent         String?
+  ipAddress         String?
+
+  // Lifecycle
+  startedAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  // Extensible metadata for app/OS versions, locale, etc
+  meta Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([platform])
+  @@index([expiresAt])
+}
