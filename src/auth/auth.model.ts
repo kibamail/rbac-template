@@ -88,7 +88,9 @@ export namespace AuthModel {
 
   export type UpdateUserRequest = typeof UpdateUserRequest.static;
 
-
+  export type AuthenticatedUser = {
+    user: typeof User.static;
+  };
 
   export const UserUpdateFailedResponse = t.Object({
     message: t.String(),
